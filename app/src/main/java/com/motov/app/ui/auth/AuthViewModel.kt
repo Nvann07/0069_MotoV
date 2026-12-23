@@ -33,12 +33,21 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
         error = null
     }
 
-    fun login(email: String, password: String) {
+    fun login(email: String, password: String, dipilih: String) {
         if (email.isBlank() || password.isBlank()) {
             error = "Email dan kata sandi wajib diisi"
             return
         }
-        kirim { repo.login(email.trim(), password) }
+        kirim {
+            val asli = repo.login(email.trim(), password)
+            if (asli == dipilih) {
+                asli
+            } else {
+                repo.logout()
+                error = "Akun ini bukan akun ${dipilih.lowercase()}"
+                null
+            }
+        }
     }
 
     fun register(data: RegisterRequest) {
@@ -63,7 +72,7 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
         }
     }
 
-    private fun kirim(aksi: suspend () -> String) {
+    private fun kirim(aksi: suspend () -> String?) {
         if (loading) return
         loading = true
         error = null
