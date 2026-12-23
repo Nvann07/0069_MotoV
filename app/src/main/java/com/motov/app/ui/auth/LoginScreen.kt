@@ -1,7 +1,5 @@
 package com.motov.app.ui.auth
 
-
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,18 +13,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.motov.app.ui.components.AuthLayout
 
 @Composable
-fun LoginScreen(vm: AuthViewModel, modifier: Modifier = Modifier) {
+fun LoginScreen(vm: AuthViewModel) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    val bentuk = RoundedCornerShape(12.dp)
+    val bentuk = RoundedCornerShape(16.dp)
 
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("MOTOV", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black)
+    AuthLayout {
+        Text("MOTOV", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Black)
         Text("Sewa motor, pesan lewat WhatsApp", color = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.height(32.dp))
 
