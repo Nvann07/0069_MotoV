@@ -10,6 +10,7 @@ android {
     }
 
     defaultConfig {
+        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/\"")
         applicationId = "com.example.motov"
         minSdk = 24
         targetSdk = 37
