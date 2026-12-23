@@ -52,7 +52,11 @@ fun LoginScreen(vm: AuthViewModel, onDaftar: () -> Unit) {
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
             Text(if (vm.loading) "Memproses..." else "Masuk")
-            TextButton(onClick = onDaftar) { Text("Belum punya akun? Daftar") }
+        }   // Button ditutup di sini
+
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = onDaftar) {
+            Text("Belum punya akun? Daftar")
         }
-    }
-}
+    }   // tutup AuthLayout
+}       // tutup LoginScreen
