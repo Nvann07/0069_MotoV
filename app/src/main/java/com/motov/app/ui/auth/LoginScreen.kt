@@ -1,0 +1,61 @@
+package com.motov.app.ui.auth
+
+
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun LoginScreen(vm: AuthViewModel, modifier: Modifier = Modifier) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    val bentuk = RoundedCornerShape(12.dp)
+
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(24.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("MOTOV", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Black)
+        Text("Sewa motor, pesan lewat WhatsApp", color = MaterialTheme.colorScheme.secondary)
+        Spacer(Modifier.height(32.dp))
+
+        OutlinedTextField(
+            value = email, onValueChange = { email = it }, label = { Text("Email") },
+            singleLine = true, shape = bentuk, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = password, onValueChange = { password = it }, label = { Text("Kata sandi") },
+            singleLine = true, shape = bentuk, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+        )
+
+        vm.error?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(Modifier.height(24.dp))
+        Button(
+            onClick = { vm.login(email, password) },
+            enabled = !vm.loading,
+            shape = bentuk,
+            modifier = Modifier.fillMaxWidth().height(52.dp)
+        ) {
+            Text(if (vm.loading) "Memproses..." else "Masuk")
+        }
+    }
+}
