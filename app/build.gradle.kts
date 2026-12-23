@@ -4,14 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "com.example.motov"
+    namespace = "com.motov.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
         buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/\"")
-        applicationId = "com.example.motov"
+        applicationId = "com.motov.app"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -33,6 +33,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

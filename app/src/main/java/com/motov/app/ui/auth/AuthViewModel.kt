@@ -1,12 +1,11 @@
 package com.motov.app.ui.auth
 
-
-
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.motov.app.data.model.RegisterRequest
 import com.motov.app.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -30,26 +29,27 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
         }
     }
 
+    fun clearError() {
+        error = null
+    }
+
     fun login(email: String, password: String) {
         if (email.isBlank() || password.isBlank()) {
             error = "Email dan kata sandi wajib diisi"
             return
         }
-        viewModelScope.launch {
-            loading = true
-            error = null
-            try {
-                role = repo.login(email.trim(), password)
-            } catch (e: HttpException) {
-                error = runCatching {
-                    JSONObject(e.response()!!.errorBody()!!.string()).getString("message")
-                }.getOrDefault("Login gagal")
-            } catch (e: IOException) {
-                error = "Tidak dapat terhubung ke server"
-            } finally {
-                loading = false
-            }
+        kirim { repo.login(email.trim(), password) }
+    }
+
+    fun register(data: RegisterRequest) {
+        error = when {
+            data.nama.isBlank() || data.email.isBlank() || data.no_wa.isBlank() -> "Semua isian wajib diisi"
+            data.password.length < 8 -> "Kata sandi minimal 8 karakter"
+            data.password != data.konfirmasi_password -> "Konfirmasi kata sandi tidak sama"
+            !data.setuju_syarat -> "Setujui syarat dan ketentuan dahulu"
+            else -> null
         }
+        if (error == null) kirim { repo.register(data) }
     }
 
     fun logout() {
@@ -60,6 +60,25 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
                 // Sesi lokal tetap dihapus
             }
             role = null
+        }
+    }
+
+    private fun kirim(aksi: suspend () -> String) {
+        if (loading) return
+        loading = true
+        error = null
+        viewModelScope.launch {
+            try {
+                role = aksi()
+            } catch (e: HttpException) {
+                error = runCatching {
+                    JSONObject(e.response()!!.errorBody()!!.string()).getString("message")
+                }.getOrDefault("Permintaan gagal")
+            } catch (e: IOException) {
+                error = "Tidak dapat terhubung ke server"
+            } finally {
+                loading = false
+            }
         }
     }
 }

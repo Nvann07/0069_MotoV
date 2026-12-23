@@ -1,6 +1,5 @@
 package com.motov.app.ui.components
 
-
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

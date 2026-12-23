@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.motov.app.ui.components.AuthLayout
 
 @Composable
-fun LoginScreen(vm: AuthViewModel) {
+fun LoginScreen(vm: AuthViewModel, onDaftar: () -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     val bentuk = RoundedCornerShape(16.dp)
@@ -52,6 +52,7 @@ fun LoginScreen(vm: AuthViewModel) {
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) {
             Text(if (vm.loading) "Memproses..." else "Masuk")
+            TextButton(onClick = onDaftar) { Text("Belum punya akun? Daftar") }
         }
     }
 }
