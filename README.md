@@ -1,61 +1,23 @@
-# MOTOV - Aplikasi Penyewaan Motor (Android)
+## 🗓️ Progres Mingguan
 
-Aplikasi Android penyewaan motor MOTOV berbasis Kotlin dan Jetpack Compose dengan arsitektur MVVM, REST API Retrofit, DataStore, Coil 3, dan desain **Liquid Glass (Glassmorphism)** monokrom.
+### 🗓️ Minggu 1 – Hari Pertama [22–23/12/2026]
 
----
+- **Inisialisasi & Setup Proyek Mobile:** Inisialisasi proyek Android menggunakan Kotlin dan Jetpack Compose, termasuk konfigurasi dependency Retrofit, OkHttp, DataStore, Coil, Material 3, dan Navigation Compose untuk mendukung kebutuhan pengembangan aplikasi.
+- **Struktur Folder & Data Model:** Pembuatan dan pengorganisasian struktur folder berdasarkan arsitektur MVVM dan Repository Pattern, termasuk pendefinisian data model sebagai dasar pengelolaan data dan integrasi dengan REST API backend.
+- **Implementasi Login & Registrasi:** Pengembangan Login Screen dan Register Screen, termasuk komponen input, validasi formulir, pemilihan role pengguna, serta integrasi autentikasi dengan backend.
+- **ViewModel & Navigasi Autentikasi:** Implementasi ViewModel untuk mengelola state dan logika autentikasi, Repository untuk komunikasi dengan API, DataStore untuk penyimpanan token JWT, serta konfigurasi navigasi antarhalaman autentikasi.
 
-## 🚀 Teknologi & Arsitektur
-- **Bahasa**: Kotlin
-- **UI Toolkit**: Jetpack Compose & Material 3 (Monokrom: Hitam, Abu, Putih)
-- **Design System**: Liquid Glass (Translucent Frosted Glass, Floating Pill Bottom Bar, Smooth Rounded Corners)
-- **Ikon**: Google Material Icons Extended (`androidx.compose.material:material-icons-extended`)
-- **Arsitektur**: MVVM (Model-View-ViewModel) + Repository Pattern
-- **Jaringan**: Retrofit 2 + OkHttp 4 (with Logging Interceptor & User-Agent Interceptor)
-- **Penyimpanan Lokal**: DataStore Preferences (Token JWT) & Local Storage (TXT Export)
-- **Pemuatan Gambar**: Coil 3 (OkHttp Network)
-- **Navigasi**: Navigation Compose dengan Floating Pill Bottom Navigation Bar (Penyewa & Admin)
+### 🗓️ Minggu 1 – Hari Kedua [24/12/2026]
 
----
+- **Pengembangan Halaman Penyewa:** Implementasi halaman utama penyewa yang mencakup katalog motor, detail motor, pencarian, filter, dan pengurutan berdasarkan kebutuhan pengguna.
+- **Implementasi Fitur Penyewa:** Pengembangan fitur pemesanan motor, pengiriman pesanan melalui WhatsApp, pengelolaan favorit, pemberian ulasan, ekspor pesanan dalam format TXT, serta pengelolaan profil dan keamanan akun.
+- **Integrasi Backend & ViewModel:** Menghubungkan fitur penyewa dengan REST API melalui Repository dan ViewModel, termasuk pengelolaan state loading, empty, success, dan error.
+- **Navigasi & Penyempurnaan UI/UX:** Implementasi Floating Pill Bottom Navigation Bar untuk penyewa serta penerapan desain Liquid Glass (Glassmorphism) dengan tema monokrom hitam, abu-abu, dan putih.
 
-## 📋 Status Implementasi Fitur (REQ-001 s.d. REQ-073)
+### 🗓️ Minggu 1 – Hari Ketiga [25/12/2026]
 
-| Fitur | Status | Keterangan |
-|---|---|---|
-| **Otentikasi & Akun** | ✅ Selesai | Login dengan dropdown role (Penyewa/Admin), Registrasi (Validasi Nama tanpa simbol, @gmail.com, Password Kombinasi), Refresh Token Otomatis |
-| **Profil & Keamanan** | ✅ Selesai | Ubah profil (nama & no_wa), Ganti Kata Sandi, Syarat & Ketentuan, Kebijakan Privasi, Bantuan |
-| **Katalog Motor** | ✅ Selesai | Daftar motor, Detail motor, Filter Merek/Status/Tipe/Rentang Harga, Pengurutan (Termurah/Termahal/Rating/Terbaru) |
-| **Pemesanan** | ✅ Selesai | Alur Terpisah: DetailMotor -> FormPemesanan -> DetailPesanan (Draft/Terkirim). Kirim/Kirim Ulang WA, Salin WA |
-| **Ekspor TXT & Berkas Saya** | ✅ Selesai | Ekspor pesanan per item ke file `.txt` di penyimpanan lokal & Layar Berkas Saya (baca, daftar, hapus) |
-| **Favorit** | ✅ Selesai | Tambah favorit (tombol Hati), Daftar favorit, Cari favorit, Edit Catatan/Label, Hapus favorit |
-| **Ulasan** | ✅ Selesai | Daftar ulasan, Tulis ulasan bintang 1-5, Edit ulasan, Hapus ulasan, Filter Rating |
-| **Panel Admin** | ✅ Selesai | Floating Pill Bottom Nav Bar Admin, Grid Statistik 2-Kolom Interaktif, Kelola Motor (Input Foto via Direct URL & Live Preview Coil, Tombol Tambah Motor di Kanan Atas), Kelola Pemilik (Hitung Motor & Format WA 628), Kelola Pengguna (Status AKTIF/DIBLOKIR & Proteksi Admin), Pantau Pesanan & Moderasi Ulasan |
-| **UI/UX & Liquid Glass** | ✅ Selesai | Tema Monokrom, Liquid Glass styling di seluruh layar, Navigasi Bawah Penyewa & Admin, Loading/Empty/Error state |
-
----
-
-### 🗓️ Progres Mingguan
-
-- **Inisialisasi & Setup Proyek Mobile:** Penambahan dependency yang dibutuhkan untuk mendukung pengembangan aplikasi mobile, termasuk konfigurasi library dan kebutuhan dasar proyek.
-- **Struktur Folder & Arsitektur:** Pengaturan struktur folder proyek untuk memisahkan komponen UI, halaman, navigasi, dan kebutuhan pengembangan lainnya agar kode lebih terorganisasi dan mudah dikembangkan.
-- **Halaman Login:** Implementasi tampilan Login Screen sebagai halaman autentikasi pengguna, termasuk penyusunan komponen input dan tombol login.
-- **Halaman Registrasi:** Implementasi tampilan Register Screen untuk menyediakan antarmuka pendaftaran akun pengguna baru.
-- **Navigasi Autentikasi:** Implementasi navigasi antara Login Screen dan Register Screen, sehingga pengguna dapat berpindah halaman melalui aksi login dan registrasi.
-
----
-
-## 📜 Log Commit Git Asli
-
-```text
-8248365 feat: terapkan floating pill bottom navbar vertikal dan google material icons
-35d1e76 fix: optimasi pemuatan foto motor dari url dan backend compatibility
-cd9bd3e fix: tambahkan browser user-agent pada coil network fetcher untuk google images
-db7e9bc docs: perbarui README dengan rincian fitur panel admin
-ad18185 feat: perbarui panel admin kelola motor pemilik pengguna dan navigasi bawah admin
-b786fc3 feat: perbarui user flow penyewa dan validasi registrasi sesuai srs
-e87e2b2 feat: tambahkan navigasi bawah penyewa dan scaffolding navigasi
-```
-
----
-
-## 👤 Kontributor
-* **Owner & Single Contributor**: `Nvann07` (`nrizwardi@gmail.com`)
+- **Pengembangan Halaman Admin:** Implementasi dashboard admin dengan tampilan statistik interaktif untuk mendukung pemantauan dan pengelolaan data aplikasi penyewaan motor.
+- **Implementasi Fitur Pengelolaan Admin:** Pengembangan fitur pengelolaan motor, pemilik motor, dan pengguna, termasuk penambahan, perubahan, penghapusan data, pengaturan status pengguna, pemantauan pesanan, serta moderasi ulasan.
+- **Integrasi Backend & Navigasi Admin:** Menghubungkan seluruh fitur admin dengan REST API melalui Repository dan ViewModel, serta menerapkan navigasi khusus admin berdasarkan role pengguna.
+- **Penyempurnaan UI/UX & Optimasi Aplikasi:** Penyempurnaan desain Liquid Glass pada halaman admin dan penyewa, penerapan Google Material Icons, optimalisasi pemuatan foto motor menggunakan Coil, serta penyesuaian kompatibilitas dengan backend.
+- **Dokumentasi Proyek:** Memperbarui dokumentasi README yang mencakup teknologi, arsitektur, status implementasi fitur, progres pengembangan, dan riwayat commit Git.
