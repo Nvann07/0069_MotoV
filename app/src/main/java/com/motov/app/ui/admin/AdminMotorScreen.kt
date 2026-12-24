@@ -1,8 +1,8 @@
 package com.motov.app.ui.admin
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -15,15 +15,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.motov.app.R
 import com.motov.app.data.model.MotorAdminItem
 import com.motov.app.ui.components.*
 import com.motov.app.ui.theme.AbuMuda
 import com.motov.app.ui.theme.AbuTua
 import com.motov.app.ui.theme.Hitam
 import com.motov.app.ui.theme.Putih
+import com.motov.app.util.formatFotoUrl
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -173,18 +176,34 @@ private fun KartuMotorAdmin(
         "DISEWA" -> Color(0xFF1976D2)
         else -> Color.Gray
     }
+    val fotoUrl = formatFotoUrl(motor.foto_path)
 
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         backgroundColor = Color.White.copy(alpha = 0.94f)
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AsyncImage(
-                model = motor.foto_path,
-                contentDescription = motor.nama,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(90.dp).background(AbuMuda, RoundedCornerShape(14.dp))
-            )
+            if (fotoUrl != null) {
+                AsyncImage(
+                    model = fotoUrl,
+                    contentDescription = motor.nama,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(90.dp).background(AbuMuda, RoundedCornerShape(14.dp))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(90.dp)
+                        .background(Color(0xFFEFEFEF), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_motor),
+                        contentDescription = motor.nama,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            }
             Column(Modifier.weight(1f)) {
                 Surface(color = colorBadge, shape = RoundedCornerShape(50)) {
                     Text(

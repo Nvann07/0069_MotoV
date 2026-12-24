@@ -1,5 +1,6 @@
 package com.motov.app.ui.katalog
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,13 +17,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.motov.app.R
 import com.motov.app.data.model.Motor
 import com.motov.app.ui.components.*
 import com.motov.app.ui.theme.*
+import com.motov.app.util.formatFotoUrl
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -236,19 +240,43 @@ private fun DialogFilterKatalog(
 private fun KartuMotor(motor: Motor, modifier: Modifier = Modifier) {
     val harga = NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(motor.harga_per_hari)
     val tersedia = motor.status == "TERSEDIA"
+    val fotoUrl = formatFotoUrl(motor.foto_path)
 
     GlassCard(
         modifier = modifier.fillMaxWidth(),
         backgroundColor = Color.White.copy(alpha = 0.94f)
     ) {
         Box {
-            AsyncImage(
-                model = motor.foto_path, contentDescription = motor.nama,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().height(180.dp).background(AbuMuda, RoundedCornerShape(16.dp))
-            )
+            if (fotoUrl != null) {
+                AsyncImage(
+                    model = fotoUrl,
+                    contentDescription = motor.nama,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .background(AbuMuda, RoundedCornerShape(16.dp))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .background(Color(0xFFEFEFEF), RoundedCornerShape(16.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_motor),
+                        contentDescription = motor.nama,
+                        modifier = Modifier.size(80.dp)
+                    )
+                }
+            }
+
             Surface(
-                modifier = Modifier.padding(10.dp).align(Alignment.TopStart),
+                modifier = Modifier
+                    .padding(10.dp)
+                    .align(Alignment.TopStart),
                 color = if (tersedia) Color(0xFF2E7D32) else Hitam,
                 shape = RoundedCornerShape(50)
             ) {
@@ -267,7 +295,7 @@ private fun KartuMotor(motor: Motor, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Rp$harga/hari", Modifier.weight(1f), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
-            Text("📍 ${motor.lokasi}", style = MaterialTheme.typography.bodySmall, color = AbuTua)
+            Text("📍 ${motor.lokasi ?: "Batang"}", style = MaterialTheme.typography.bodySmall, color = AbuTua)
         }
     }
 }

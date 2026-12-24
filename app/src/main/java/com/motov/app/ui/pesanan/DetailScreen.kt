@@ -2,6 +2,7 @@ package com.motov.app.ui.pesanan
 
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,15 +15,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.motov.app.R
 import com.motov.app.ui.components.GlassButton
 import com.motov.app.ui.components.GlassCard
 import com.motov.app.ui.components.GlassChip
 import com.motov.app.ui.theme.AbuMuda
 import com.motov.app.ui.theme.AbuTua
 import com.motov.app.ui.theme.Hitam
+import com.motov.app.util.formatFotoUrl
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -43,6 +47,7 @@ fun DetailScreen(
     LaunchedEffect(vm.sesiHabis) { if (vm.sesiHabis) onKeluar() }
 
     val motor = vm.motor
+    val fotoUrl = formatFotoUrl(motor?.foto_path)
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -52,12 +57,27 @@ fun DetailScreen(
                 .padding(bottom = 90.dp)
         ) {
             Box(Modifier.fillMaxWidth().height(260.dp)) {
-                AsyncImage(
-                    model = motor?.foto_path,
-                    contentDescription = motor?.nama ?: "Motor",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().background(AbuMuda)
-                )
+                if (fotoUrl != null) {
+                    AsyncImage(
+                        model = fotoUrl,
+                        contentDescription = motor?.nama ?: "Motor",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().background(AbuMuda)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFFEFEFEF)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_motor),
+                            contentDescription = motor?.nama ?: "Motor",
+                            modifier = Modifier.size(100.dp)
+                        )
+                    }
+                }
 
                 // Navigation Header
                 Row(
