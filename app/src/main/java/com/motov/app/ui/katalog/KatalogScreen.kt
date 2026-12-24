@@ -1,6 +1,5 @@
 package com.motov.app.ui.katalog
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -247,31 +246,17 @@ private fun KartuMotor(motor: Motor, modifier: Modifier = Modifier) {
         backgroundColor = Color.White.copy(alpha = 0.94f)
     ) {
         Box {
-            if (fotoUrl != null) {
-                AsyncImage(
-                    model = fotoUrl,
-                    contentDescription = motor.nama,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .background(AbuMuda, RoundedCornerShape(16.dp))
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .background(Color(0xFFEFEFEF), RoundedCornerShape(16.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_motor),
-                        contentDescription = motor.nama,
-                        modifier = Modifier.size(80.dp)
-                    )
-                }
-            }
+            AsyncImage(
+                model = fotoUrl,
+                contentDescription = motor.nama,
+                contentScale = ContentScale.Crop,
+                error = painterResource(R.drawable.ic_motor),
+                placeholder = painterResource(R.drawable.ic_motor),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .background(AbuMuda, RoundedCornerShape(16.dp))
+            )
 
             Surface(
                 modifier = Modifier

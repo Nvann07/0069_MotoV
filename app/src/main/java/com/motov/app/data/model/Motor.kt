@@ -46,7 +46,8 @@ data class MotorRequest(
     val lokasi: String,
     val harga_per_hari: Int,
     val status: String = "TERSEDIA",
-    val foto_path: String? = null
+    val foto_path: String? = null,
+    val foto_url: String? = null
 )
 
 data class MotorPage(val page: Int, val limit: Int, val total: Int, val data: List<Motor>)
