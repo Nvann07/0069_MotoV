@@ -13,8 +13,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.motov.app.data.repository.AuthRepository
-import com.motov.app.ui.admin.DashboardScreen
 import com.motov.app.ui.auth.AuthViewModel
+import com.motov.app.ui.navigation.AdminNav
 import com.motov.app.ui.navigation.AuthNav
 import com.motov.app.ui.navigation.PenyewaNav
 import com.motov.app.ui.theme.MOTOVTheme
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     when {
                         vm.checking -> Box(modifier, Alignment.Center) { CircularProgressIndicator() }
                         vm.role == null -> AuthNav(vm)
-                        vm.role == "ADMIN" -> DashboardScreen(api, vm::logout, modifier)
+                        vm.role == "ADMIN" -> AdminNav(api, vm::logout, modifier)
                         else -> PenyewaNav(api, vm::logout, modifier)
                     }
                 }

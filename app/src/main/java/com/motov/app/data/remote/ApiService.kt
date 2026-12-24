@@ -113,6 +113,23 @@ interface ApiService {
     @DELETE("api/admin/pemilik/{id}")
     suspend fun hapusPemilik(@Path("id") id: Int): Response<Unit>
 
+    // Admin Motor Endpoints
+    @GET("api/admin/motor")
+    suspend fun daftarMotorAdmin(
+        @Query("cari") cari: String? = null,
+        @Query("status") status: String? = null,
+        @Query("pemilik_id") pemilikId: Int? = null
+    ): List<MotorAdminItem>
+
+    @POST("api/admin/motor")
+    suspend fun tambahMotorAdmin(@Body body: MotorRequest): MotorAdminItem
+
+    @PUT("api/admin/motor/{id}")
+    suspend fun ubahMotorAdmin(@Path("id") id: Int, @Body body: MotorRequest): MotorAdminItem
+
+    @DELETE("api/admin/motor/{id}")
+    suspend fun hapusMotorAdmin(@Path("id") id: Int): Response<Unit>
+
     // Admin Pengguna Endpoints
     @GET("api/admin/pengguna")
     suspend fun daftarPengguna(@Query("cari") cari: String? = null): List<User>

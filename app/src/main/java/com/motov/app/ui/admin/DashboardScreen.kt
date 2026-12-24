@@ -116,7 +116,7 @@ private fun KelolaPemilikView(api: ApiService) {
                     Text("WA: ${p.no_wa}", style = MaterialTheme.typography.bodyMedium)
                     Text("Alamat: ${p.alamat}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = { vm.hapusPemilik(p.id) }) {
+                        TextButton(onClick = { vm.hapusPemilik(p.id, onSuccess = {}, onError = {}) }) {
                             Text("Hapus", color = MaterialTheme.colorScheme.error)
                         }
                     }
