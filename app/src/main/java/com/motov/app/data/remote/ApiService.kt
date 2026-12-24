@@ -76,4 +76,21 @@ interface ApiService {
 
     @DELETE("api/favorit/{id}")
     suspend fun hapusFavorit(@Path("id") id: Int): Response<Unit>
+
+    // Endpoint Ulasan
+    @GET("api/ulasan")
+    suspend fun ulasan(
+        @Query("motor_id") motorId: Int? = null,
+        @Query("rating") rating: Int? = null,
+        @Query("cari") cari: String? = null
+    ): List<UlasanItem>
+
+    @POST("api/ulasan")
+    suspend fun tambahUlasan(@Body body: UlasanRequest): UlasanItem
+
+    @PUT("api/ulasan/{id}")
+    suspend fun ubahUlasan(@Path("id") id: Int, @Body body: UlasanEditRequest): UlasanItem
+
+    @DELETE("api/ulasan/{id}")
+    suspend fun hapusUlasan(@Path("id") id: Int): Response<Unit>
 }
