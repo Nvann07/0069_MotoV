@@ -24,9 +24,15 @@ interface ApiService {
 
     @GET("api/motor")
     suspend fun motor(
-        @Query("cari") cari: String?,
-        @Query("tipe") tipe: String?,
-        @Query("page") page: Int
+        @Query("cari") cari: String? = null,
+        @Query("merek") merek: String? = null,
+        @Query("tipe") tipe: String? = null,
+        @Query("status") status: String? = null,
+        @Query("harga_min") hargaMin: Int? = null,
+        @Query("harga_max") hargaMax: Int? = null,
+        @Query("urut") urut: String? = "terbaru",
+        @Query("page") page: Int = 1,
+        @Query("limit") limit: Int = 20
     ): MotorPage
 
     @GET("api/admin/dashboard")
