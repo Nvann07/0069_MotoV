@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -46,17 +48,26 @@ fun AdminMotorScreen(
     Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
                 Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-                    Text(
-                        "Kelola Armada Motor",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text("Kelola seluruh unit kendaraan & statusnya", color = MaterialTheme.colorScheme.secondary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                "Kelola Armada Motor",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Black
+                            )
+                            Text("Kelola seluruh unit kendaraan & statusnya", color = MaterialTheme.colorScheme.secondary)
+                        }
+                        GlassButton(onClick = onTambahMotor) {
+                            Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Tambah Motor", fontWeight = FontWeight.Bold)
+                        }
+                    }
                     Spacer(Modifier.height(14.dp))
                     GlassTextField(
                         value = vm.cariMotor,
@@ -108,19 +119,6 @@ fun AdminMotorScreen(
                 }
             }
         }
-
-        // Floating Action Button + Tambah Motor
-        ExtendedFloatingActionButton(
-            onClick = onTambahMotor,
-            icon = { Text("➕", fontWeight = FontWeight.Bold) },
-            text = { Text("Tambah Motor", fontWeight = FontWeight.Bold) },
-            containerColor = Hitam,
-            contentColor = Putih,
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(20.dp)
-        )
     }
 
     // Dialog Ganti Status

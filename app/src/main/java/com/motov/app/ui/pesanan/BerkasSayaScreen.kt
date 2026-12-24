@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.motov.app.ui.components.GlassButton
 import com.motov.app.ui.components.GlassCard
-import com.motov.app.ui.theme.Hitam
 import java.io.File
 
 @Composable
@@ -55,6 +56,7 @@ fun BerkasSayaScreen(
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(bottom = 100.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(daftarBerkas, key = { it.name }) { file ->
@@ -71,7 +73,7 @@ fun BerkasSayaScreen(
                                 file.delete()
                                 daftarBerkas = dapatkanDaftarBerkas(context)
                             }) {
-                                Text("🗑️")
+                                Icon(Icons.Rounded.Delete, contentDescription = "Hapus berkas", tint = MaterialTheme.colorScheme.error)
                             }
                         }
                     }

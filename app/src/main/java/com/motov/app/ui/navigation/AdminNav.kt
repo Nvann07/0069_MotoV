@@ -1,12 +1,18 @@
 package com.motov.app.ui.navigation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.TwoWheeler
+import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Group
+import androidx.compose.material.icons.rounded.TwoWheeler
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -18,13 +24,8 @@ import androidx.navigation.compose.rememberNavController
 import com.motov.app.data.model.MotorAdminItem
 import com.motov.app.data.remote.ApiService
 import com.motov.app.ui.admin.*
-import com.motov.app.ui.theme.Hitam
-
-private data class AdminBottomNavItem(
-    val route: String,
-    val title: String,
-    val iconText: String
-)
+import com.motov.app.ui.components.FloatingPillBottomBar
+import com.motov.app.ui.components.FloatingPillNavItem
 
 @Composable
 fun AdminNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modifier) {
@@ -37,10 +38,10 @@ fun AdminNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modifie
     })
 
     val items = listOf(
-        AdminBottomNavItem("dashboard", "Dashboard", "📊"),
-        AdminBottomNavItem("motor", "Motor", "🛵"),
-        AdminBottomNavItem("pemilik", "Pemilik", "🤝"),
-        AdminBottomNavItem("pengguna", "Pengguna", "👥")
+        FloatingPillNavItem("dashboard", "Dashboard", Icons.Rounded.Dashboard, Icons.Outlined.Dashboard),
+        FloatingPillNavItem("motor", "Motor", Icons.Rounded.TwoWheeler, Icons.Outlined.TwoWheeler),
+        FloatingPillNavItem("pemilik", "Pemilik", Icons.Rounded.Badge, Icons.Outlined.Badge),
+        FloatingPillNavItem("pengguna", "Pengguna", Icons.Rounded.Group, Icons.Outlined.Group)
     )
 
     val showBottomBar = items.any { it.route == currentRoute }
@@ -50,39 +51,21 @@ fun AdminNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modifie
         modifier = modifier,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = Color.White.copy(alpha = 0.94f),
-                    tonalElevation = 8.dp
-                ) {
-                    items.forEach { item ->
-                        val selected = currentRoute == item.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                if (currentRoute != item.route) {
-                                    nav.navigate(item.route) {
-                                        popUpTo(nav.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                FloatingPillBottomBar(
+                    items = items,
+                    currentRoute = currentRoute,
+                    onItemClick = { route ->
+                        if (currentRoute != route) {
+                            nav.navigate(route) {
+                                popUpTo(nav.graph.findStartDestination().id) {
+                                    saveState = true
                                 }
-                            },
-                            icon = { Text(item.iconText) },
-                            label = {
-                                Text(
-                                    item.title,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (selected) Hitam else Color.Gray
-                                )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = Color.Black.copy(alpha = 0.08f)
-                            )
-                        )
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
                     }
-                }
+                )
             }
         }
     ) { innerPadding ->

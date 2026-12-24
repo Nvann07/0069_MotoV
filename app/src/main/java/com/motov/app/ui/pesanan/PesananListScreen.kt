@@ -7,9 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -45,7 +47,7 @@ fun PesananListScreen(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -61,7 +63,11 @@ fun PesananListScreen(
                     )
                     Text("Kelola draft & pesanan terkirim", color = MaterialTheme.colorScheme.secondary)
                 }
-                TextButton(onClick = onBukaBerkasSaya) { Text("📁 Berkas Saya") }
+                TextButton(onClick = onBukaBerkasSaya) {
+                    Icon(Icons.Rounded.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Berkas Saya")
+                }
             }
 
             Row(
@@ -194,9 +200,17 @@ private fun KartuPesanan(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = onSalinPesan) { Text("Salin WA") }
+            TextButton(onClick = onSalinPesan) {
+                Icon(Icons.Rounded.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Salin WA")
+            }
             Spacer(Modifier.width(4.dp))
-            GlassButton(onClick = onKirim) { Text(if (isDraft) "Kirim WA" else "Kirim Ulang WA", fontWeight = FontWeight.Bold) }
+            GlassButton(onClick = onKirim) {
+                Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(if (isDraft) "Kirim WA" else "Kirim Ulang WA", fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
