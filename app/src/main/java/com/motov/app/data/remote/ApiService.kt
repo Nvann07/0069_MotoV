@@ -99,4 +99,35 @@ interface ApiService {
 
     @DELETE("api/ulasan/{id}")
     suspend fun hapusUlasan(@Path("id") id: Int): Response<Unit>
+
+    // Admin Pemilik Endpoints
+    @GET("api/admin/pemilik")
+    suspend fun daftarPemilik(): List<Pemilik>
+
+    @POST("api/admin/pemilik")
+    suspend fun tambahPemilik(@Body body: PemilikRequest): Pemilik
+
+    @PUT("api/admin/pemilik/{id}")
+    suspend fun ubahPemilik(@Path("id") id: Int, @Body body: PemilikRequest): Pemilik
+
+    @DELETE("api/admin/pemilik/{id}")
+    suspend fun hapusPemilik(@Path("id") id: Int): Response<Unit>
+
+    // Admin Pengguna Endpoints
+    @GET("api/admin/pengguna")
+    suspend fun daftarPengguna(@Query("cari") cari: String? = null): List<User>
+
+    @PATCH("api/admin/pengguna/{id}")
+    suspend fun ubahStatusPengguna(@Path("id") id: Int, @Body body: UbahStatusPenggunaRequest): User
+
+    @DELETE("api/admin/pengguna/{id}")
+    suspend fun hapusPengguna(@Path("id") id: Int): Response<Unit>
+
+    // Admin Pesanan Endpoint
+    @GET("api/admin/pesanan")
+    suspend fun daftarPesananAdmin(
+        @Query("penyewa") penyewa: String? = null,
+        @Query("motor") motor: String? = null,
+        @Query("status") status: String? = null
+    ): List<PesananItem>
 }
