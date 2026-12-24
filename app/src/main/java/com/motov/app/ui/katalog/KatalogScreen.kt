@@ -1,8 +1,7 @@
 package com.motov.app.ui.katalog
 
-
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,7 +20,12 @@ import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
-fun KatalogScreen(vm: KatalogViewModel, onKeluar: () -> Unit, modifier: Modifier = Modifier) {
+fun KatalogScreen(
+    vm: KatalogViewModel,
+    onKeluar: () -> Unit,
+    onPilih: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LaunchedEffect(Unit) { vm.muat() }
     LaunchedEffect(vm.sesiHabis) { if (vm.sesiHabis) onKeluar() }
 
@@ -49,7 +53,9 @@ fun KatalogScreen(vm: KatalogViewModel, onKeluar: () -> Unit, modifier: Modifier
                     }
             }
         }
-        items(vm.daftar, key = { it.id }) { KartuMotor(it) }
+        items(vm.daftar, key = { it.id }) { motor ->
+            KartuMotor(motor, Modifier.clickable { onPilih(motor.id) })
+        }
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 when {
@@ -67,11 +73,12 @@ fun KatalogScreen(vm: KatalogViewModel, onKeluar: () -> Unit, modifier: Modifier
 }
 
 @Composable
-private fun KartuMotor(motor: Motor) {
+private fun KartuMotor(motor: Motor, modifier: Modifier = Modifier) {
     val harga = NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(motor.harga_per_hari)
     val tersedia = motor.status == "TERSEDIA"
 
     Card(
+        modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = AbuLatar)
     ) {

@@ -1,7 +1,6 @@
 package com.motov.app.ui.auth
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,15 +14,17 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.motov.app.data.model.RegisterRequest
 import com.motov.app.ui.components.AuthLayout
+import com.motov.app.ui.components.GlassButton
+import com.motov.app.ui.components.GlassTextField
 
 @Composable
 private fun Isian(
     value: String, label: String, onChange: (String) -> Unit,
     type: KeyboardType = KeyboardType.Text
 ) {
-    OutlinedTextField(
-        value = value, onValueChange = onChange, label = { Text(label) },
-        singleLine = true, shape = RoundedCornerShape(16.dp),
+    GlassTextField(
+        value = value, onValueChange = onChange, label = label,
+        singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
         keyboardOptions = KeyboardOptions(keyboardType = type),
         visualTransformation = if (type == KeyboardType.Password) PasswordVisualTransformation()
@@ -32,7 +33,7 @@ private fun Isian(
 }
 
 @Composable
-fun RegisterScreen(vm: AuthViewModel, onMasuk: () -> Unit) {
+fun RegisterScreen(vm: AuthViewModel, onMasuk: () -> Unit, onRegistered: () -> Unit) {
     var nama by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var wa by rememberSaveable { mutableStateOf("") }
@@ -54,16 +55,18 @@ fun RegisterScreen(vm: AuthViewModel, onMasuk: () -> Unit) {
             Checkbox(checked = setuju, onCheckedChange = { setuju = it })
             TextButton(onClick = { lihatSyarat = true }) { Text("Saya setuju syarat dan ketentuan") }
         }
-        vm.error?.let { Text(it, fontWeight = FontWeight.Bold) }
+        vm.error?.let { Text(it, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.height(16.dp))
-        Button(
+        GlassButton(
             onClick = {
-                vm.register(RegisterRequest(nama.trim(), email.trim(), wa.trim(), password, konfirmasi, setuju))
+                vm.register(
+                    RegisterRequest(nama.trim(), email.trim(), wa.trim(), password, konfirmasi, setuju),
+                    onSuccess = onRegistered
+                )
             },
             enabled = !vm.loading,
-            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().height(52.dp)
-        ) { Text(if (vm.loading) "Memproses..." else "Daftar") }
+        ) { Text(if (vm.loading) "Memproses..." else "Daftar", fontWeight = FontWeight.Bold) }
         TextButton(onClick = onMasuk) { Text("Sudah punya akun? Masuk") }
     }
 

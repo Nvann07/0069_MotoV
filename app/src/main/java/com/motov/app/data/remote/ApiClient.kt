@@ -7,13 +7,18 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 class ApiClient(private val store: TokenStore) {
+    private val logging = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
     private fun build(client: OkHttpClient) = Retrofit.Builder()
         .baseUrl(BuildConfig.BASE_URL)
-        .client(client)
+        .client(client.newBuilder().addInterceptor(logging).build())
         .addConverterFactory(GsonConverterFactory.create())
         .build()
         .create(ApiService::class.java)
@@ -56,4 +61,3 @@ class ApiClient(private val store: TokenStore) {
         }
     }
 }
-

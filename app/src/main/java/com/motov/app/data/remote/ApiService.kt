@@ -21,4 +21,23 @@ interface ApiService {
     // Dipakai oleh authenticator, jadi tidak suspend
     @POST("api/auth/refresh")
     fun refresh(@Body body: RefreshRequest): Call<TokenResponse>
+
+    @GET("api/motor")
+    suspend fun motor(
+        @Query("cari") cari: String?,
+        @Query("tipe") tipe: String?,
+        @Query("page") page: Int
+    ): MotorPage
+
+    @GET("api/admin/dashboard")
+    suspend fun dashboard(): Dashboard
+
+    @GET("api/motor/{id}")
+    suspend fun detailMotor(@Path("id") id: Int): MotorDetail
+
+    @POST("api/pesanan")
+    suspend fun buatPesanan(@Body body: PesananRequest): Pesanan
+
+    @POST("api/pesanan/{id}/kirim")
+    suspend fun kirimPesanan(@Path("id") id: Int): KirimResponse
 }

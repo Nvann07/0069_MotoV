@@ -50,7 +50,7 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
         }
     }
 
-    fun register(data: RegisterRequest) {
+    fun register(data: RegisterRequest, onSuccess: () -> Unit) {
         error = when {
             data.nama.isBlank() || data.email.isBlank() || data.no_wa.isBlank() -> "Semua isian wajib diisi"
             data.password.length < 8 -> "Kata sandi minimal 8 karakter"
@@ -58,7 +58,25 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
             !data.setuju_syarat -> "Setujui syarat dan ketentuan dahulu"
             else -> null
         }
-        if (error == null) kirim { repo.register(data) }
+        if (error == null) {
+            if (loading) return
+            loading = true
+            error = null
+            viewModelScope.launch {
+                try {
+                    repo.register(data)
+                    onSuccess()
+                } catch (e: HttpException) {
+                    error = runCatching {
+                        JSONObject(e.response()!!.errorBody()!!.string()).getString("message")
+                    }.getOrDefault("Permintaan gagal")
+                } catch (e: IOException) {
+                    error = "Tidak dapat terhubung ke server"
+                } finally {
+                    loading = false
+                }
+            }
+        }
     }
 
     fun logout() {

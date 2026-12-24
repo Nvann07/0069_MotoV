@@ -1,7 +1,5 @@
 package com.motov.app.data.repository
 
-
-
 import com.motov.app.data.local.TokenStore
 import com.motov.app.data.model.LoginRequest
 import com.motov.app.data.model.RefreshRequest
@@ -17,9 +15,8 @@ class AuthRepository(private val api: ApiService, private val store: TokenStore)
         return token.role
     }
 
-    suspend fun register(data: RegisterRequest): String {
+    suspend fun register(data: RegisterRequest) {
         api.register(data)
-        return login(data.email, data.password)
     }
 
     suspend fun logout() {
