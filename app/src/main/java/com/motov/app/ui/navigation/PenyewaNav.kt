@@ -21,11 +21,7 @@ import com.motov.app.ui.favorit.FavoritScreen
 import com.motov.app.ui.favorit.FavoritViewModel
 import com.motov.app.ui.katalog.KatalogScreen
 import com.motov.app.ui.katalog.KatalogViewModel
-import com.motov.app.ui.pesanan.BerkasSayaScreen
-import com.motov.app.ui.pesanan.DetailScreen
-import com.motov.app.ui.pesanan.DetailViewModel
-import com.motov.app.ui.pesanan.PesananListScreen
-import com.motov.app.ui.pesanan.PesananViewModel
+import com.motov.app.ui.pesanan.*
 import com.motov.app.ui.profil.ProfilScreen
 import com.motov.app.ui.profil.ProfilViewModel
 import com.motov.app.ui.theme.Hitam
@@ -109,7 +105,8 @@ fun PenyewaNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modif
                 PesananListScreen(
                     vm = vm,
                     onBukaBerkasSaya = { nav.navigate("berkas") },
-                    onPilihMotor = { nav.navigate("detail/$it") }
+                    onBukaDetailPesanan = { nav.navigate("detail-pesanan/$it") },
+                    onCariMotor = { nav.navigate("katalog") }
                 )
             }
             composable("favorit") {
@@ -118,7 +115,8 @@ fun PenyewaNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modif
                 })
                 FavoritScreen(
                     vm = vm,
-                    onPilihMotor = { nav.navigate("detail/$it") }
+                    onPilihMotor = { nav.navigate("detail/$it") },
+                    onCariMotor = { nav.navigate("katalog") }
                 )
             }
             composable("profil") {
@@ -135,7 +133,49 @@ fun PenyewaNav(api: ApiService, onKeluar: () -> Unit, modifier: Modifier = Modif
                 val vm: DetailViewModel = viewModel(factory = viewModelFactory {
                     initializer { DetailViewModel(api, id) }
                 })
-                DetailScreen(vm, onKembali = { nav.popBackStack() }, onKeluar = onKeluar)
+                DetailScreen(
+                    vm = vm,
+                    onKembali = { nav.popBackStack() },
+                    onKeluar = onKeluar,
+                    onPesanSekarang = { motorId -> nav.navigate("form-pesanan/$motorId") }
+                )
+            }
+            composable("form-pesanan/{motorId}") { entry ->
+                val motorId = entry.arguments?.getString("motorId")!!.toInt()
+                FormPemesananScreen(
+                    api = api,
+                    motorId = motorId,
+                    onKembali = { nav.popBackStack() },
+                    onBerhasilSimpanDraft = { pesananId ->
+                        nav.navigate("detail-pesanan/$pesananId") {
+                            popUpTo("detail/$motorId") { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable("form-pesanan-edit/{motorId}/{pesananId}") { entry ->
+                val motorId = entry.arguments?.getString("motorId")!!.toInt()
+                val pesananId = entry.arguments?.getString("pesananId")!!.toInt()
+                FormPemesananScreen(
+                    api = api,
+                    motorId = motorId,
+                    editPesananId = pesananId,
+                    onKembali = { nav.popBackStack() },
+                    onBerhasilSimpanDraft = { id ->
+                        nav.navigate("detail-pesanan/$id") {
+                            popUpTo("detail-pesanan/$pesananId") { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable("detail-pesanan/{pesananId}") { entry ->
+                val pesananId = entry.arguments?.getString("pesananId")!!.toInt()
+                DetailPesananScreen(
+                    api = api,
+                    pesananId = pesananId,
+                    onKembaliRiwayat = { nav.navigate("pesanan") },
+                    onEditPesanan = { motorId, pId -> nav.navigate("form-pesanan-edit/$motorId/$pId") }
+                )
             }
             composable("berkas") {
                 BerkasSayaScreen(onKembali = { nav.popBackStack() })

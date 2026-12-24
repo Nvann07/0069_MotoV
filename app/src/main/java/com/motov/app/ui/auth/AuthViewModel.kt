@@ -51,9 +51,17 @@ class AuthViewModel(private val repo: AuthRepository) : ViewModel() {
     }
 
     fun register(data: RegisterRequest, onSuccess: () -> Unit) {
+        val namaClean = data.nama.trim()
+        val emailClean = data.email.trim().lowercase()
+        val isNamaValid = namaClean.matches(Regex("^[a-zA-Z\\s]+$"))
+        val isEmailValid = emailClean.endsWith("@gmail.com")
+        val isPasswordValid = data.password.length >= 8 && data.password.any { it.isLetter() } && data.password.any { it.isDigit() }
+
         error = when {
             data.nama.isBlank() || data.email.isBlank() || data.no_wa.isBlank() -> "Semua isian wajib diisi"
-            data.password.length < 8 -> "Kata sandi minimal 8 karakter"
+            !isNamaValid -> "Nama lengkap tidak boleh mengandung simbol atau angka"
+            !isEmailValid -> "Email harus menggunakan alamat @gmail.com"
+            !isPasswordValid -> "Kata sandi minimal 8 karakter dan harus mengandung kombinasi huruf dan angka"
             data.password != data.konfirmasi_password -> "Konfirmasi kata sandi tidak sama"
             !data.setuju_syarat -> "Setujui syarat dan ketentuan dahulu"
             else -> null

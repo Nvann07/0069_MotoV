@@ -21,7 +21,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.motov.app.data.model.PesananItem
-import com.motov.app.data.model.PesananRequest
 import com.motov.app.ui.components.*
 import com.motov.app.ui.theme.AbuMuda
 import com.motov.app.ui.theme.AbuTua
@@ -34,13 +33,13 @@ import java.util.Locale
 fun PesananListScreen(
     vm: PesananViewModel,
     onBukaBerkasSaya: () -> Unit,
-    onPilihMotor: (Int) -> Unit,
+    onBukaDetailPesanan: (Int) -> Unit,
+    onCariMotor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val clipboardManager = LocalClipboardManager.current
     var bukaFilter by remember { mutableStateOf(false) }
-    var pesananEditTarget by remember { mutableStateOf<PesananItem?>(null) }
 
     LaunchedEffect(Unit) { vm.muat() }
 
@@ -84,31 +83,18 @@ fun PesananListScreen(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    GlassChip(text = "Semua", isSelected = vm.statusFilter == null, onClick = { vm.aturFilter(null, vm.dariTanggal, vm.sampaiTanggal) })
-                    GlassChip(text = "Draft", isSelected = vm.statusFilter == "DRAFT", onClick = { vm.aturFilter("DRAFT", vm.dariTanggal, vm.sampaiTanggal) })
-                    GlassChip(text = "Terkirim", isSelected = vm.statusFilter == "TERKIRIM", onClick = { vm.aturFilter("TERKIRIM", vm.dariTanggal, vm.sampaiTanggal) })
-                }
-                TextButton(onClick = {
-                    val fileExport = vm.eksporKeTxt(context)
-                    if (fileExport != null) {
-                        Toast.makeText(context, "Diekspor ke $fileExport", Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(context, "Tidak ada pesanan untuk diekspor", Toast.LENGTH_SHORT).show()
-                    }
-                }) {
-                    Text("📥 Ekspor TXT")
-                }
+                GlassChip(text = "Semua", isSelected = vm.statusFilter == null, onClick = { vm.aturFilter(null, vm.dariTanggal, vm.sampaiTanggal) })
+                GlassChip(text = "Draft", isSelected = vm.statusFilter == "DRAFT", onClick = { vm.aturFilter("DRAFT", vm.dariTanggal, vm.sampaiTanggal) })
+                GlassChip(text = "Terkirim", isSelected = vm.statusFilter == "TERKIRIM", onClick = { vm.aturFilter("TERKIRIM", vm.dariTanggal, vm.sampaiTanggal) })
             }
         }
 
         items(vm.daftar, key = { it.id }) { p ->
             KartuPesanan(
                 pesanan = p,
-                onMotorClick = { onPilihMotor(p.motor_id) },
+                onClick = { onBukaDetailPesanan(p.id) },
                 onKirim = {
                     vm.kirim(p.id) { resp ->
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(resp.url))
@@ -120,15 +106,13 @@ fun PesananListScreen(
                         clipboardManager.setText(AnnotatedString(resp.pesan))
                         Toast.makeText(context, "Pesan WA berhasil disalin!", Toast.LENGTH_SHORT).show()
                     }
-                },
-                onEdit = { pesananEditTarget = p },
-                onHapus = { vm.hapus(p.id) }
+                }
             )
         }
 
         item {
             Column(
-                Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 when {
@@ -138,7 +122,13 @@ fun PesananListScreen(
                         Spacer(Modifier.height(8.dp))
                         GlassButton(onClick = { vm.muat() }) { Text("Coba lagi") }
                     }
-                    vm.daftar.isEmpty() -> Text("Belum ada riwayat pesanan", fontWeight = FontWeight.SemiBold)
+                    vm.daftar.isEmpty() -> {
+                        Text("Belum ada riwayat pesanan", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(12.dp))
+                        GlassButton(onClick = onCariMotor) {
+                            Text("Cari Motor Sekarang", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
@@ -150,34 +140,20 @@ fun PesananListScreen(
             onDismiss = { bukaFilter = false }
         )
     }
-
-    pesananEditTarget?.let { p ->
-        DialogEditPesanan(
-            pesanan = p,
-            onDismiss = { pesananEditTarget = null },
-            onSimpan = { request ->
-                vm.ubahDraft(p.id, request) {
-                    pesananEditTarget = null
-                }
-            }
-        )
-    }
 }
 
 @Composable
 private fun KartuPesanan(
     pesanan: PesananItem,
-    onMotorClick: () -> Unit,
+    onClick: () -> Unit,
     onKirim: () -> Unit,
-    onSalinPesan: () -> Unit,
-    onEdit: () -> Unit,
-    onHapus: () -> Unit
+    onSalinPesan: () -> Unit
 ) {
     val isDraft = pesanan.status == "DRAFT"
     val harga = NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(pesanan.estimasi_harga)
 
     GlassCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
         backgroundColor = Color.White.copy(alpha = 0.94f)
     ) {
         Row(
@@ -187,7 +163,7 @@ private fun KartuPesanan(
         ) {
             Text("Pesanan #${pesanan.id}", fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
             Surface(
-                color = if (isDraft) AbuMuda else Hitam,
+                color = if (isDraft) AbuMuda else Color(0xFF2E7D32),
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
@@ -204,15 +180,13 @@ private fun KartuPesanan(
         Text(
             pesanan.motor?.nama ?: "Motor ID ${pesanan.motor_id}",
             fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.clickable { onMotorClick() }
+            style = MaterialTheme.typography.bodyLarge
         )
         Text("Tanggal Mulai: ${pesanan.tanggal_mulai} (${pesanan.durasi_hari} Hari)", color = AbuTua, style = MaterialTheme.typography.bodyMedium)
         Text("Alamat: ${pesanan.alamat_antar}", color = AbuTua, style = MaterialTheme.typography.bodySmall)
-        pesanan.catatan?.let { if (it.isNotBlank()) Text("Catatan: $it", style = MaterialTheme.typography.bodySmall, color = Color.Gray) }
 
         Spacer(Modifier.height(6.dp))
-        Text("Estimasi: Rp$harga", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+        Text("Estimasi Total: Rp$harga", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
 
         Spacer(Modifier.height(10.dp))
         Row(
@@ -220,12 +194,6 @@ private fun KartuPesanan(
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (isDraft) {
-                TextButton(onClick = onEdit) { Text("Edit") }
-                Spacer(Modifier.width(4.dp))
-                TextButton(onClick = onHapus) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
-                Spacer(Modifier.width(4.dp))
-            }
             TextButton(onClick = onSalinPesan) { Text("Salin WA") }
             Spacer(Modifier.width(4.dp))
             GlassButton(onClick = onKirim) { Text(if (isDraft) "Kirim WA" else "Kirim Ulang WA", fontWeight = FontWeight.Bold) }
@@ -280,71 +248,6 @@ private fun DialogFilterPesanan(
                     value = tempSampai,
                     onValueChange = { tempSampai = it },
                     label = "Sampai Tanggal",
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-    )
-}
-
-@Composable
-private fun DialogEditPesanan(
-    pesanan: PesananItem,
-    onDismiss: () -> Unit,
-    onSimpan: (PesananRequest) -> Unit
-) {
-    var tanggalMulai by remember { mutableStateOf(pesanan.tanggal_mulai) }
-    var durasiHari by remember { mutableStateOf(pesanan.durasi_hari.toString()) }
-    var alamatAntar by remember { mutableStateOf(pesanan.alamat_antar) }
-    var catatan by remember { mutableStateOf(pesanan.catatan ?: "") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            GlassButton(onClick = {
-                val durasi = durasiHari.toIntOrNull() ?: 1
-                onSimpan(
-                    PesananRequest(
-                        motor_id = pesanan.motor_id,
-                        tanggal_mulai = tanggalMulai,
-                        durasi_hari = durasi,
-                        alamat_antar = alamatAntar,
-                        catatan = catatan
-                    )
-                )
-            }) { Text("Simpan", fontWeight = FontWeight.Bold) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
-        },
-        title = { Text("Edit Draft Pesanan #${pesanan.id}") },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                GlassTextField(
-                    value = tanggalMulai,
-                    onValueChange = { tanggalMulai = it },
-                    label = "Tanggal Mulai (YYYY-MM-DD)",
-                    modifier = Modifier.fillMaxWidth()
-                )
-                GlassTextField(
-                    value = durasiHari,
-                    onValueChange = { durasiHari = it },
-                    label = "Durasi Hari",
-                    modifier = Modifier.fillMaxWidth()
-                )
-                GlassTextField(
-                    value = alamatAntar,
-                    onValueChange = { alamatAntar = it },
-                    label = "Alamat Pengantaran",
-                    modifier = Modifier.fillMaxWidth()
-                )
-                GlassTextField(
-                    value = catatan,
-                    onValueChange = { catatan = it },
-                    label = "Catatan",
                     modifier = Modifier.fillMaxWidth()
                 )
             }

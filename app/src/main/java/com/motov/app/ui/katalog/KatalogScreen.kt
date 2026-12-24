@@ -44,19 +44,17 @@ fun KatalogScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 8.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "Katalog Motor",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Black
-                    )
-                    Text("Pilih motor impianmu", color = MaterialTheme.colorScheme.secondary)
-                }
-                TextButton(onClick = onKeluar) { Text("Keluar") }
+                Text(
+                    "Katalog Motor",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Black
+                )
+                Text("Pilih motor impianmu", color = MaterialTheme.colorScheme.secondary)
             }
 
             Row(
@@ -66,7 +64,7 @@ fun KatalogScreen(
                 GlassTextField(
                     value = vm.cari,
                     onValueChange = vm::ubahCari,
-                    label = "Cari nama atau merek",
+                    label = "Cari nama atau merek...",
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
@@ -243,25 +241,33 @@ private fun KartuMotor(motor: Motor, modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         backgroundColor = Color.White.copy(alpha = 0.94f)
     ) {
-        AsyncImage(
-            model = motor.foto_path, contentDescription = motor.nama,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().height(180.dp).background(AbuMuda)
-        )
+        Box {
+            AsyncImage(
+                model = motor.foto_path, contentDescription = motor.nama,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().height(180.dp).background(AbuMuda, RoundedCornerShape(16.dp))
+            )
+            Surface(
+                modifier = Modifier.padding(10.dp).align(Alignment.TopStart),
+                color = if (tersedia) Color(0xFF2E7D32) else Hitam,
+                shape = RoundedCornerShape(50)
+            ) {
+                Text(
+                    if (tersedia) "● Tersedia" else "● Disewa",
+                    Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    color = Putih,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Text(motor.nama, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text("${motor.merek} · ${motor.tipe} · ★ ${motor.rating}", color = AbuTua)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Rp$harga/hari", Modifier.weight(1f), fontWeight = FontWeight.Bold)
-            Surface(color = if (tersedia) Hitam else AbuMuda, shape = RoundedCornerShape(50)) {
-                Text(
-                    if (tersedia) "Tersedia" else "Disewa",
-                    Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                    color = if (tersedia) Putih else Hitam,
-                    style = MaterialTheme.typography.labelMedium
-                )
-            }
+            Text("Rp$harga/hari", Modifier.weight(1f), fontWeight = FontWeight.Black, style = MaterialTheme.typography.titleMedium)
+            Text("📍 ${motor.lokasi}", style = MaterialTheme.typography.bodySmall, color = AbuTua)
         }
     }
 }

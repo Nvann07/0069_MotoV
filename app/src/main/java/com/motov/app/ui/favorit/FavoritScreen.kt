@@ -30,6 +30,7 @@ import java.util.Locale
 fun FavoritScreen(
     vm: FavoritViewModel,
     onPilihMotor: (Int) -> Unit,
+    onCariMotor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var favoritEditTarget by remember { mutableStateOf<FavoritItem?>(null) }
@@ -71,7 +72,7 @@ fun FavoritScreen(
 
         item {
             Column(
-                Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                Modifier.fillMaxWidth().padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 when {
@@ -81,7 +82,13 @@ fun FavoritScreen(
                         Spacer(Modifier.height(8.dp))
                         GlassButton(onClick = { vm.muat() }) { Text("Coba lagi") }
                     }
-                    vm.daftar.isEmpty() -> Text("Belum ada favorit disimpan", fontWeight = FontWeight.SemiBold)
+                    vm.daftar.isEmpty() -> {
+                        Text("Belum ada favorit disimpan", fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.height(12.dp))
+                        GlassButton(onClick = onCariMotor) {
+                            Text("Cari Motor Sekarang", fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
             }
         }
