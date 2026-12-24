@@ -1,6 +1,5 @@
 package com.motov.app.data.model
 
-
 import com.google.gson.annotations.SerializedName
 
 data class Nama(val nama: String)
@@ -22,3 +21,17 @@ data class PesananRequest(
 )
 data class Pesanan(val id: Int, val estimasi_harga: Int, val status: String)
 data class KirimResponse(val pesanan: Pesanan, val pesan: String, val url: String)
+
+data class PesananItem(
+    val id: Int,
+    val motor_id: Int,
+    val pengguna_id: Int?,
+    val tanggal_mulai: String,
+    val durasi_hari: Int,
+    val alamat_antar: String,
+    val catatan: String?,
+    val estimasi_harga: Int,
+    val status: String,
+    val createdAt: String?,
+    @SerializedName("Motor") val motor: MotorDetail?
+)

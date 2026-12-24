@@ -47,6 +47,23 @@ interface ApiService {
     @POST("api/pesanan/{id}/kirim")
     suspend fun kirimPesanan(@Path("id") id: Int): KirimResponse
 
+    @GET("api/pesanan")
+    suspend fun daftarPesanan(
+        @Query("cari") cari: String? = null,
+        @Query("status") status: String? = null,
+        @Query("dari") dari: String? = null,
+        @Query("sampai") sampai: String? = null
+    ): List<PesananItem>
+
+    @GET("api/pesanan/{id}")
+    suspend fun detailPesanan(@Path("id") id: Int): PesananItem
+
+    @PUT("api/pesanan/{id}")
+    suspend fun ubahPesanan(@Path("id") id: Int, @Body body: PesananRequest): Pesanan
+
+    @DELETE("api/pesanan/{id}")
+    suspend fun hapusPesanan(@Path("id") id: Int): Response<Unit>
+
     // Endpoint Favorit
     @GET("api/favorit")
     suspend fun favorit(@Query("cari") cari: String? = null): List<FavoritItem>
