@@ -15,6 +15,12 @@ interface ApiService {
     @GET("api/auth/me")
     suspend fun me(): User
 
+    @PUT("api/auth/me")
+    suspend fun ubahProfil(@Body body: ProfilEditRequest): User
+
+    @PUT("api/auth/me/password")
+    suspend fun ubahPassword(@Body body: GantiPasswordRequest): Response<Unit>
+
     @POST("api/auth/logout")
     suspend fun logout(@Body body: RefreshRequest): Response<Unit>
 
